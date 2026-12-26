@@ -315,14 +315,60 @@ export default function App() {
   useEffect(()=>{ if(!blowing)return; const t=setTimeout(()=>{setBlowing(false);setCandlesOut(true)},5000);return()=>clearTimeout(t);},[blowing]);
   useEffect(()=>{const onKey=e=>{if(scene==="cake"&&candlesOut&&!cut&&e.key.length===1){setCut(true)}};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)},[scene,candlesOut,cut]);
   useEffect(()=>{if(scene!=="final")return;setNameTyped(0);const start=setTimeout(()=>{let i=0;const timer=setInterval(()=>{i++;setNameTyped(i);if(i>=8)clearInterval(timer)},260)},450);return()=>clearTimeout(start)},[scene]);
-  const enter=e=>{e.preventDefault();if(password.trim()===PASSWORD)setScene("meet");else setError("Hmm... that's not the magic password. Try again!")};
-  const startMusic=()=>{if(!audioRef.current)return;if(music)audioRef.current.pause();else audioRef.current.play().catch(()=>{});setMusic(!music)};
+  // Start the birthday song only after the correct password is submitted.
+  const enter = (e) => {
+    e.preventDefault();
+
+    if (password.trim() === PASSWORD) {
+      setError("");
+      const audio = audioRef.current;
+
+      if (audio) {
+        audio.loop = true;
+        audio.volume = 0.65;
+        // Calling play() directly from this submit handler satisfies browser
+        // autoplay rules because the visitor clicked "Unlock the magic".
+        audio.play()
+          .then(() => setMusic(true))
+          .catch((err) => {
+            console.error("Could not play birthday song:", err);
+            setMusic(false);
+          });
+      }
+
+      setScene("meet");
+    } else {
+      setError("Hmm... that's not the magic password. Try again!");
+    }
+  };
+
+  // The music control shown after login pauses/resumes the same looping song.
+  const startMusic = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (audio.paused) {
+      audio.play()
+        .then(() => setMusic(true))
+        .catch((err) => {
+          console.error("Could not resume birthday song:", err);
+          setMusic(false);
+        });
+    } else {
+      audio.pause();
+      setMusic(false);
+    }
+  };
 
   return <main className={`app scene-${scene}`}>
     {scene!=="tree"&&<div className="three-bg"><Canvas shadows camera={{position:[0,1,8],fov:48}} gl={{antialias:true,toneMapping:THREE.ACESFilmicToneMapping,outputColorSpace:THREE.SRGBColorSpace}}><color attach="background" args={[scene==="final"?"#050408":"#21172a"]}/><MagicalWorld/></Canvas></div>}
     {scene!=="final"&&<><PartyDecor/><div className="grain"/></>}
-    <audio ref={audioRef} src="/music/birthday-ambience.mp3" loop />
-    <button className="music" onClick={startMusic}>{music?"♫ Music on":"♫ Music off"}</button>
+    <audio ref={audioRef} src="/music/song.mp3" loop preload="auto" />
+    {scene !== "gate" && (
+      <button className="music" onClick={startMusic}>
+        {music ? "♫ Music on" : "♫ Music off"}
+      </button>
+    )}
     <AnimatePresence mode="wait">
       {scene==="gate"&&<motion.section key="gate" className="panel gate" initial={{opacity:0,y:25}} animate={{opacity:1,y:0}} exit={{opacity:0,scale:.96}}>
         <div className="eyebrow">A tiny birthday party, made just for you</div><div className="lock">✧</div><h1>Somewhere, a little magic is waiting...</h1><p>But first, only the birthday girl can enter.</p>
