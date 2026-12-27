@@ -371,13 +371,13 @@ export default function App() {
     )}
     <AnimatePresence mode="wait">
       {scene==="gate"&&<motion.section key="gate" className="panel gate" initial={{opacity:0,y:25}} animate={{opacity:1,y:0}} exit={{opacity:0,scale:.96}}>
-        <div className="eyebrow">A tiny birthday party, made just for you</div><div className="lock">✧</div><h1>Somewhere, a little magic is waiting...</h1><p>But first, only the birthday girl can enter.</p>
+        <div className="eyebrow">A tiny birthday party, made just for you</div><div className="lock">✧</div><h1>HAPPY BIRTHDAY</h1><p>But first, only the birthday girl can enter.</p>
         <form onSubmit={enter}><input value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your secret password" autoComplete="off"/><button className="primary">Unlock the magic ✨</button></form>{error&&<p className="error">{error}</p>}
       </motion.section>}
 
       {scene==="meet"&&<motion.section key="meet" className="stage meet-stage" {...FADE}>
         <div className="speech"><h2>Hiiii Dakshita ji! ♡</h2><p>I'm so happy you're here. Come, hold my hand! I have a little birthday world to show you.</p></div>
-        <Girl/><div className="countdown">Our little adventure begins in <strong>{count}</strong>...</div><p className="hint">Get ready for a little magic ✨</p>
+        <Girl/><div className="countdown">Our little adventure begins in <strong>{count}</strong>...</div><p className="hint">Happy Birthday ✨</p>
       </motion.section>}
 
       {scene==="cake"&&<motion.section key="cake" className={`stage cake-stage ${blowing?"blowing":""}`} {...FADE}>
@@ -400,7 +400,7 @@ export default function App() {
           <div className="scroll-rod top-rod"/><div className="scroll-paper">
             {closing?null:!scrollOpen?<button className="scroll-invite" onClick={()=>setScrollOpen(true)}>✦ &nbsp; Tap to unroll your ancient message &nbsp; ✦</button>:<div className="scroll-letter"><div className="letter-seal">✧</div><h2>Dear Dakshita ji,</h2>
               <p>Wish you a very happy birthday! Aap bahut achhi hain. Aapse milkar pata chala ki dosti mein apnapan kya hota hai. Jab pehli baar mile the, kabhi nahi socha tha ki aapse itni baatein karenge aur life ke kuch sabse khoobsurat pal aapke saath bitayenge.</p>
-              <p>Hum saari bhavnaon se yahi pray karenge ki aapke chehre ki yeh muskaan kabhi na jaaye, aur hum hamesha aapke saath rahein.</p>
+              <p>Hum yahi pray karenge ki aapke chehre ki yeh muskaan kabhi na jaaye, aur hum hamesha aapke saath rahein.</p>
               <p>Be happy always, Dakshita. You deserve a lot more happiness, and life is waiting to give it to you.</p>
               <p className="signoff">Happy birthday once again! ♡</p><button className="primary close-scroll" onClick={()=>{setScrollOpen(false);setClosing(true);setTimeout(()=>setScene("final"),1800)}}>Close the scroll ✨</button>
             </div>}
